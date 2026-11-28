@@ -32,7 +32,8 @@
   },
   "cSpell.words": [
     "amannn",
-    "corepack"
+    "corepack",
+    "postbuild"
   ],
   "[yaml]": {
     "editor.defaultFormatter": "redhat.vscode-yaml"
