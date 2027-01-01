@@ -22,7 +22,7 @@ runs:
         # This action builds a *static* site. A plain `next build` succeeds
         # without emitting `out/` when `output: 'export'` is absent from
         # next.config, and the failure then surfaces downstream in
-        # p6m7g8-actions/next-deploy, which runs `aws s3 sync out --delete`.
+        # p6m7g8-actions/p6-next-deploy, which runs `aws s3 sync out --delete`.
         #
         # The two cases differ, and the second is the dangerous one:
         #   - out/ absent: the sync aborts with "The user-provided path out
@@ -33,7 +33,7 @@ runs:
         # Both are caught here, before any credentials are assumed.
         if [[ ! -d out ]]; then
           echo "::error::Static export missing: 'next build' succeeded but produced no 'out/' directory."
-          echo "This action builds a NextJS static site, and next-deploy then runs:"
+          echo "This action builds a NextJS static site, and p6-next-deploy then runs:"
           echo "    aws s3 sync out s3://<bucket> --delete"
           echo "which cannot publish anything without 'out/'."
           echo "Fix: add \"output: 'export'\" to next.config.js / next.config.mjs / next.config.ts,"
@@ -41,12 +41,12 @@ runs:
           exit 1
         fi
 
-        # -L so a symlink to a real file counts as a file: next-deploy syncs
+        # -L so a symlink to a real file counts as a file: p6-next-deploy syncs
         # with --follow-symlinks, so such an export publishes fine and must not
         # be rejected as empty here.
         if [[ -z "$(find -L out -mindepth 1 -type f -print -quit)" ]]; then
           echo "::error::Static export empty: 'out/' exists but contains no files."
-          echo "next-deploy runs 'aws s3 sync out s3://<bucket> --delete', so syncing an"
+          echo "p6-next-deploy runs 'aws s3 sync out s3://<bucket> --delete', so syncing an"
           echo "empty 'out/' would delete every object in the live bucket."
           echo "Fix: confirm the build emitted pages and that 'out/' is not being cleaned"
           echo "by a postbuild script, then re-run."
